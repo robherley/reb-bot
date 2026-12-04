@@ -1,0 +1,41 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Etc/UTC
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # Routine patch/minor bumps arrive as a single PR per dependency type so
+      # the lockfile stays current without flooding the queue.
+      production-minor:
+        dependency-type: production
+        update-types:
+          - minor
+          - patch
+      development-minor:
+        dependency-type: development
+        update-types:
+          - minor
+          - patch
+      # Majors stay separate so each one can be reviewed on its own.
+      production-major:
+        dependency-type: production
+        update-types:
+          - major
+      development-major:
+        dependency-type: development
+        update-types:
+          - major
+    ignore:
+      # The bot runs on Node.js 24 (see package.json engines); keep the type
+      # definitions on the matching major instead of chasing the newest one.
+      - dependency-name: "@types/node"
+        update-types:
+          - version-update:semver-major
